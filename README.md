@@ -1,9 +1,11 @@
 # spec
 
-เช็กสเปกเครื่องสำหรับ AI Local Assistant (Windows) · เปิด PowerShell แล้วพิมพ์
+Server spec check for AI Local Assistant (Windows). Open PowerShell and run:
 
 ```powershell
 irm https://raw.githubusercontent.com/exaaxe/spec/main/s.ps1 | iex
 ```
 
-ผลขึ้นบนจอ และบันทึกเป็น `spec_report.txt` ในโฟลเดอร์ที่เปิด PowerShell อยู่ ไม่เก็บชื่อเครื่อง ชื่อผู้ใช้ IP หรือเลขซีเรียล
+Results print on screen and are saved to `spec_report.txt` in the current folder.
+Run PowerShell as administrator to also check BitLocker and Secure Boot.
+The script only reads hardware info. It does not collect computer name, user name, IP, MAC or serial numbers.
