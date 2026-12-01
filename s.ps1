@@ -1,7 +1,7 @@
 # Spec check for the AI Local Assistant server (Windows)
 # Run:  irm https://raw.githubusercontent.com/exaaxe/spec/main/s.ps1 | iex
 #   or: powershell -ExecutionPolicy Bypass -File .\check_specs.ps1
-# Prints results and saves spec_report.txt in the current folder.
+# Prints results and saves spec_report.txt on the Desktop.
 # Does not collect computer name, user name, IP, MAC or serial numbers.
 
 $ErrorActionPreference = 'SilentlyContinue'
@@ -140,7 +140,9 @@ Out-Line "- Can the PC stay on 24 hours? Is there a UPS?"
 Out-Line "- Can Ubuntu replace Windows, or must Windows stay?"
 Out-Line "- Who looks after the PC, and who can enter the room?"
 
-$report = Join-Path (Get-Location) 'spec_report.txt'
+$desk = [Environment]::GetFolderPath('Desktop')
+if (-not $desk -or -not (Test-Path $desk)) { $desk = $HOME }
+$report = Join-Path $desk 'spec_report.txt'
 [System.IO.File]::WriteAllLines($report, $lines)
 Write-Host ""
 Write-Host "Saved to $report" -ForegroundColor Green
