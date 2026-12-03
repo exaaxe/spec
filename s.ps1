@@ -22,7 +22,7 @@ Out-Line ""
 Out-Line "--- GPU (most important) ---"
 $gpus = @()
 $smi = Get-Command nvidia-smi -ErrorAction SilentlyContinue
-if (-not $smi -and (Test-Path "$env:SystemRoot\System32\nvidia-smi.exe")) { $smi = "$env:SystemRoot\System32\nvidia-smi.exe" }
+foreach ($c in @("$env:SystemRoot\System32\nvidia-smi.exe", "$env:ProgramFiles\NVIDIA Corporation\NVSMI\nvidia-smi.exe")) { if (-not $smi -and (Test-Path $c)) { $smi = $c } }
 if ($smi) {
     $raw = & $smi --query-gpu=name,memory.total,driver_version --format=csv,noheader,nounits 2>$null
     foreach ($r in $raw) {
@@ -44,7 +44,7 @@ if ($gpus.Count -eq 0) {
         }
     }
 }
-$nvidia = $gpus | Where-Object { $_.Name -match 'NVIDIA' }
+$nvidia = $gpus | Where-Object { $_.Name -match 'NVIDIA|GeForce|Quadro|RTX|Tesla|TITAN' }
 if (-not $nvidia) {
     foreach ($g in $gpus) { Out-Check $INFO 'GPU' $g.Name '' }
     Out-Check $BAD 'GPU' 'No NVIDIA GPU found' 'vLLM needs an NVIDIA (CUDA) GPU; this PC cannot run the models'
@@ -55,7 +55,7 @@ if (-not $nvidia) {
         elseif ($g.VramGB -ge 15) { Out-Check $WARN 'VRAM' "$($g.VramGB) GB" 'OK for 4B-12B models; 27B-35B will not fit' }
         elseif ($g.VramGB -gt 0) { Out-Check $BAD 'VRAM' "$($g.VramGB) GB" 'under 16 GB: small models only, not enough for real use' }
         else { Out-Check $WARN 'VRAM' 'unknown' 'install the NVIDIA driver and rerun, or see Task Manager > Performance > GPU' }
-        if ($g.Name -match 'RTX\s*50\d\d|RTX PRO|Blackwell') { Out-Check $OK 'Generation' 'Blackwell (RTX 50)' 'NVFP4 supported as planned' }
+        if ($g.Name -match 'RTX\s*50[5-9]0\b|Blackwell') { Out-Check $OK 'Generation' 'Blackwell (RTX 50)' 'NVFP4 supported as planned' }
         else { Out-Check $WARN 'Generation' 'not RTX 50' 'no NVFP4; use AWQ/GPTQ models instead' }
     }
 }
